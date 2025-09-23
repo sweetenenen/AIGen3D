@@ -1,0 +1,36 @@
+{
+  "provider": "tencent",
+  "request_params": {
+    "ImageBase64": "<omitted>",
+    "ResultFormat": "OBJ",
+    "EnablePBR": false
+  },
+  "submit_response": {
+    "JobId": "1361994984953618432",
+    "RequestId": "8a8a47df-5bef-4f13-ac03-ba5cc98e1193"
+  },
+  "final_query": {
+    "Status": "DONE",
+    "ErrorCode": "",
+    "ErrorMessage": "",
+    "ResultFile3Ds": [
+      {
+        "Type": "OBJ",
+        "Url": "https://hunyuan-prod-1258344699.cos.ap-guangzhou.tencentcos.cn/3drapid/output/1379931871/8a8a47df-5bef-4f13-ac03-ba5cc98e1193_0.zip?q-sign-algorithm=sha1&q-ak=AKIDpRovliU1IJ5ctufBSVIq8AwTlnZ5MN8d&q-sign-time=1758619358%3B1758705758&q-key-time=1758619358%3B1758705758&q-header-list=host&q-url-param-list=&q-signature=9b3061759f34ec541c82c37d1e572cc54f0f5ccf",
+        "PreviewImageUrl": "https://hunyuan-prod-1258344699.cos.ap-guangzhou.tencentcos.cn/%2F3drapid/output/1379931871/preview_8a8a47df-5bef-4f13-ac03-ba5cc98e1193_0.png?q-sign-algorithm=sha1&q-ak=AKIDpRovliU1IJ5ctufBSVIq8AwTlnZ5MN8d&q-sign-time=1758619358%3B1758705758&q-key-time=1758619358%3B1758705758&q-header-list=host&q-url-param-list=&q-signature=4e89e4d91dda32dd12f62ed68ecfa8a15a4020a9"
+      }
+    ],
+    "RequestId": "3b917d2f-f307-4434-8eea-bfaea173bd10"
+  },
+  "artifacts": {
+    "type": "OBJ",
+    "remote": {
+      "preview": "https://hunyuan-prod-1258344699.cos.ap-guangzhou.tencentcos.cn/%2F3drapid/output/1379931871/preview_8a8a47df-5bef-4f13-ac03-ba5cc98e1193_0.png?q-sign-algorithm=sha1&q-ak=AKIDpRovliU1IJ5ctufBSVIq8AwTlnZ5MN8d&q-sign-time=1758619358%3B1758705758&q-key-time=1758619358%3B1758705758&q-header-list=host&q-url-param-list=&q-signature=4e89e4d91dda32dd12f62ed68ecfa8a15a4020a9",
+      "zip": "https://hunyuan-prod-1258344699.cos.ap-guangzhou.tencentcos.cn/3drapid/output/1379931871/8a8a47df-5bef-4f13-ac03-ba5cc98e1193_0.zip?q-sign-algorithm=sha1&q-ak=AKIDpRovliU1IJ5ctufBSVIq8AwTlnZ5MN8d&q-sign-time=1758619358%3B1758705758&q-key-time=1758619358%3B1758705758&q-header-list=host&q-url-param-list=&q-signature=9b3061759f34ec541c82c37d1e572cc54f0f5ccf"
+    },
+    "local": {
+      "preview_image": "outputs\\1361994984953618432\\preview.png",
+      "model_zip": "outputs\\1361994984953618432\\model.zip"
+    }
+  }
+}
