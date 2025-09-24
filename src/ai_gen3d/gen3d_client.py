@@ -182,6 +182,7 @@ class Gen3DClient:
 	def _generate_text_via_tencent(self, prompt: str, output_dir: str) -> Dict[str, Any]:
 		r'''混元生3D路径(文本): 构造参数、提交任务、轮询查询、在DONE时下载产物并落盘元数据。'''
 		from .providers.tencent_ai3d import TencentAI3DProvider
+		from .siliconflow_client import generate_augmented_prompt
 
 		# 读取用户透传参数（若有）
 		raw_params: Dict[str, Any] = {}
@@ -192,9 +193,14 @@ class Gen3DClient:
 			except Exception:
 				raw_params = {}
 
+		# 若硅基流动返回内容，则用其作为最终 Prompt
+		aug = generate_augmented_prompt(prompt)
+		final_prompt = aug.strip() if isinstance(aug, str) and aug.strip() else prompt
+		print(f"[Gen3D] 最终 Prompt(调试): {final_prompt}")
+
 		# 构造三个字段：Prompt/ResultFormat/EnablePBR
 		params: Dict[str, Any] = {
-			"Prompt": prompt,
+			"Prompt": final_prompt,
 			"ResultFormat": raw_params.get("ResultFormat", "OBJ"),
 			"EnablePBR": raw_params.get("EnablePBR", False),
 		}
