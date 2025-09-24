@@ -1,0 +1,36 @@
+{
+  "provider": "tencent",
+  "request_params": {
+    "Prompt": "<omitted>",
+    "ResultFormat": "OBJ",
+    "EnablePBR": false
+  },
+  "submit_response": {
+    "JobId": "1362331310802468864",
+    "RequestId": "892f95ed-2aee-4b16-987d-ea50c3ad5fc9"
+  },
+  "final_query": {
+    "Status": "DONE",
+    "ErrorCode": "",
+    "ErrorMessage": "",
+    "ResultFile3Ds": [
+      {
+        "Type": "OBJ",
+        "Url": "https://hunyuan-prod-1258344699.cos.ap-guangzhou.tencentcos.cn/3drapid/output/1380275679/892f95ed-2aee-4b16-987d-ea50c3ad5fc9_0.zip?q-sign-algorithm=sha1&q-ak=AKIDpRovliU1IJ5ctufBSVIq8AwTlnZ5MN8d&q-sign-time=1758699604%3B1758786004&q-key-time=1758699604%3B1758786004&q-header-list=host&q-url-param-list=&q-signature=4b1d2a8d2943f551599b8ea6c7d9fb6b29a8f777",
+        "PreviewImageUrl": "https://hunyuan-prod-1258344699.cos.ap-guangzhou.tencentcos.cn/%2F3drapid/output/1380275679/preview_892f95ed-2aee-4b16-987d-ea50c3ad5fc9_0.png?q-sign-algorithm=sha1&q-ak=AKIDpRovliU1IJ5ctufBSVIq8AwTlnZ5MN8d&q-sign-time=1758699604%3B1758786004&q-key-time=1758699604%3B1758786004&q-header-list=host&q-url-param-list=&q-signature=5ef4e51d9c8644a91133b03ded5d0942bbe20a5c"
+      }
+    ],
+    "RequestId": "877061ca-2ae7-41d3-be47-16632908e6ee"
+  },
+  "artifacts": {
+    "type": "OBJ",
+    "remote": {
+      "preview": "https://hunyuan-prod-1258344699.cos.ap-guangzhou.tencentcos.cn/%2F3drapid/output/1380275679/preview_892f95ed-2aee-4b16-987d-ea50c3ad5fc9_0.png?q-sign-algorithm=sha1&q-ak=AKIDpRovliU1IJ5ctufBSVIq8AwTlnZ5MN8d&q-sign-time=1758699604%3B1758786004&q-key-time=1758699604%3B1758786004&q-header-list=host&q-url-param-list=&q-signature=5ef4e51d9c8644a91133b03ded5d0942bbe20a5c",
+      "zip": "https://hunyuan-prod-1258344699.cos.ap-guangzhou.tencentcos.cn/3drapid/output/1380275679/892f95ed-2aee-4b16-987d-ea50c3ad5fc9_0.zip?q-sign-algorithm=sha1&q-ak=AKIDpRovliU1IJ5ctufBSVIq8AwTlnZ5MN8d&q-sign-time=1758699604%3B1758786004&q-key-time=1758699604%3B1758786004&q-header-list=host&q-url-param-list=&q-signature=4b1d2a8d2943f551599b8ea6c7d9fb6b29a8f777"
+    },
+    "local": {
+      "preview_image": "outputs\\text_real\\1362331310802468864\\preview.png",
+      "model_zip": "outputs\\text_real\\1362331310802468864\\model.zip"
+    }
+  }
+}

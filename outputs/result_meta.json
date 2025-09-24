@@ -1,13 +1,13 @@
 {
   "provider": "tencent",
-  "request_params": {
-    "ImageBase64": "<omitted>",
-    "ResultFormat": "OBJ",
-    "EnablePBR": false
+  "query_only": true,
+  "job_id": "1362329415178387456",
+  "final_query": {
+    "Status": "FAIL",
+    "ErrorCode": "FailedOperation.InnerError",
+    "ErrorMessage": "服务内部错误，请重试。",
+    "ResultFile3Ds": [],
+    "RequestId": "0d5d7704-dd10-42ef-95cd-33d6a248662a"
   },
-  "submit_response": {
-    "error": "[TencentCloudSDKException] code:ResourceInsufficient message:资源不足。 requestId:79c21af4-e5b6-412d-8a09-e9b0448e0c4b"
-  },
-  "final_query": null,
   "artifacts": {}
 }
