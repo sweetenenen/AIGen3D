@@ -5,29 +5,7 @@ from pathlib import Path
 
 from langchain_core.runnables import RunnableLambda, RunnableSequence
 
-from .image_utils import validate_image
 from .gen3d_client import Gen3DClient
-
-
-def _step_validate(image_path: str) -> Dict[str, Any]:
-	r'''步骤: 校验图片。
-
-	参数:
-	- image_path: 输入图片路径
-
-	返回:
-	- dict: 包含图片基础信息的字典，用于后续步骤
-	'''
-	props = validate_image(image_path)
-	return {
-		"image_path": image_path,
-		"image": {
-			"width": props.width,
-			"height": props.height,
-			"format": props.format,
-			"size_bytes": props.size_bytes,
-		},
-	}
 
 
 def _step_generate(inputs: Dict[str, Any]) -> Dict[str, Any]:
@@ -50,8 +28,7 @@ def run_pipeline(image_path: str, output_dir: str) -> Dict[str, Any]:
 	r'''运行Agent主流程，将图片转换为3D（腾讯混元生3D）。
 
 	流程:
-	1) 校验图片尺寸与大小
-	2) 调用3D生成客户端
+	1) 直接调用3D生成客户端（前端已完成图片校验）
 
 	参数:
 	- image_path: 输入图片路径
@@ -62,7 +39,6 @@ def run_pipeline(image_path: str, output_dir: str) -> Dict[str, Any]:
 	'''
 	pipeline: RunnableSequence = (
 		RunnableLambda(lambda x: {"image_path": x["image_path"], "output_dir": x["output_dir"]})
-		| RunnableLambda(lambda x: {**x, **_step_validate(x["image_path"])})
 		| RunnableLambda(_step_generate)
 	)
 	inputs = {"image_path": image_path, "output_dir": output_dir}

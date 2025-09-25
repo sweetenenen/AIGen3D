@@ -7,6 +7,8 @@ import time
 from pathlib import Path
 from typing import Dict, Any, Optional
 from urllib.request import urlopen
+from urllib.parse import urlparse
+import os as _os
 
 
 class Gen3DClient:
@@ -146,7 +148,7 @@ class Gen3DClient:
 			if files:
 				first = files[0] or {}
 				preview_url = first.get("PreviewImageUrl")
-				zip_url = first.get("Url")
+				asset_url = first.get("Url")
 				job_dir = Path(output_dir) / (job_id or "job")
 				downloaded = {}
 				if preview_url:
@@ -155,15 +157,16 @@ class Gen3DClient:
 					if local:
 						print(f"[Gen3D] 预览图已保存: {local}")
 						downloaded["preview_image"] = local
-				if zip_url:
-					zip_path = job_dir / "model.zip"
-					local = self._download_file(zip_url, zip_path)
+				if asset_url:
+					fname = _os.path.basename(urlparse(asset_url).path) or "model"
+					asset_path = job_dir / fname
+					local = self._download_file(asset_url, asset_path)
 					if local:
-						print(f"[Gen3D] 模型压缩包已保存: {local}")
-						downloaded["model_zip"] = local
+						print(f"[Gen3D] 模型文件已保存: {local}")
+						downloaded["model_file"] = local
 				artifacts = {
 					"type": first.get("Type"),
-					"remote": {"preview": preview_url, "zip": zip_url},
+					"remote": {"preview": preview_url, "asset": asset_url},
 					"local": downloaded,
 				}
 
@@ -195,6 +198,21 @@ class Gen3DClient:
 
 		# 若硅基流动返回内容，则用其作为最终 Prompt
 		aug = generate_augmented_prompt(prompt)
+		# 当硅基流动判断为实体不明确时，提前返回并提示用户
+		if isinstance(aug, str) and ("实体不明" in aug or "实体不明确" in aug):
+			out_dir = Path(output_dir)
+			out_dir.mkdir(parents=True, exist_ok=True)
+			meta = {
+				"provider": "tencent",
+				"request_params": {"Prompt": "<omitted>"},
+				"submit_response": None,
+				"final_query": None,
+				"artifacts": {},
+				"status": "INVALID",
+				"error_message": "实体不明确，请重新输入",
+			}
+			(out_dir / "result_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+			return meta
 		final_prompt = aug.strip() if isinstance(aug, str) and aug.strip() else prompt
 		print(f"[Gen3D] 最终 Prompt(调试): {final_prompt}")
 
@@ -255,7 +273,7 @@ class Gen3DClient:
 			if files:
 				first = files[0] or {}
 				preview_url = first.get("PreviewImageUrl")
-				zip_url = first.get("Url")
+				asset_url = first.get("Url")
 				job_dir = Path(output_dir) / (job_id or "job")
 				downloaded = {}
 				if preview_url:
@@ -264,15 +282,16 @@ class Gen3DClient:
 					if local:
 						print(f"[Gen3D] 预览图已保存: {local}")
 						downloaded["preview_image"] = local
-				if zip_url:
-					zip_path = job_dir / "model.zip"
-					local = self._download_file(zip_url, zip_path)
+				if asset_url:
+					fname = _os.path.basename(urlparse(asset_url).path) or "model"
+					asset_path = job_dir / fname
+					local = self._download_file(asset_url, asset_path)
 					if local:
-						print(f"[Gen3D] 模型压缩包已保存: {local}")
-						downloaded["model_zip"] = local
+						print(f"[Gen3D] 模型文件已保存: {local}")
+						downloaded["model_file"] = local
 				artifacts = {
 					"type": first.get("Type"),
-					"remote": {"preview": preview_url, "zip": zip_url},
+					"remote": {"preview": preview_url, "asset": asset_url},
 					"local": downloaded,
 				}
 
@@ -304,7 +323,7 @@ class Gen3DClient:
 			if files:
 				first = files[0] or {}
 				preview_url = first.get("PreviewImageUrl")
-				zip_url = first.get("Url")
+				asset_url = first.get("Url")
 				job_dir = Path(output_dir) / (job_id or "job")
 				downloaded = {}
 				if preview_url:
@@ -313,15 +332,16 @@ class Gen3DClient:
 					if local:
 						print(f"[Gen3D] 预览图已保存: {local}")
 						downloaded["preview_image"] = local
-				if zip_url:
-					zip_path = job_dir / "model.zip"
-					local = self._download_file(zip_url, zip_path)
+				if asset_url:
+					fname = _os.path.basename(urlparse(asset_url).path) or "model"
+					asset_path = job_dir / fname
+					local = self._download_file(asset_url, asset_path)
 					if local:
-						print(f"[Gen3D] 模型压缩包已保存: {local}")
-						downloaded["model_zip"] = local
+						print(f"[Gen3D] 模型文件已保存: {local}")
+						downloaded["model_file"] = local
 				artifacts = {
 					"type": first.get("Type"),
-					"remote": {"preview": preview_url, "zip": zip_url},
+					"remote": {"preview": preview_url, "asset": asset_url},
 					"local": downloaded,
 				}
 
