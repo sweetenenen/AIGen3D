@@ -149,25 +149,10 @@ class Gen3DClient:
 				first = files[0] or {}
 				preview_url = first.get("PreviewImageUrl")
 				asset_url = first.get("Url")
-				job_dir = Path(output_dir) / (job_id or "job")
-				downloaded = {}
-				if preview_url:
-					preview_path = job_dir / "preview.png"
-					local = self._download_file(preview_url, preview_path)
-					if local:
-						print(f"[Gen3D] 预览图已保存: {local}")
-						downloaded["preview_image"] = local
-				if asset_url:
-					fname = _os.path.basename(urlparse(asset_url).path) or "model"
-					asset_path = job_dir / fname
-					local = self._download_file(asset_url, asset_path)
-					if local:
-						print(f"[Gen3D] 模型文件已保存: {local}")
-						downloaded["model_file"] = local
 				artifacts = {
 					"type": first.get("Type"),
 					"remote": {"preview": preview_url, "asset": asset_url},
-					"local": downloaded,
+					"local": {},
 				}
 
 		out_dir = Path(output_dir)
@@ -274,25 +259,10 @@ class Gen3DClient:
 				first = files[0] or {}
 				preview_url = first.get("PreviewImageUrl")
 				asset_url = first.get("Url")
-				job_dir = Path(output_dir) / (job_id or "job")
-				downloaded = {}
-				if preview_url:
-					preview_path = job_dir / "preview.png"
-					local = self._download_file(preview_url, preview_path)
-					if local:
-						print(f"[Gen3D] 预览图已保存: {local}")
-						downloaded["preview_image"] = local
-				if asset_url:
-					fname = _os.path.basename(urlparse(asset_url).path) or "model"
-					asset_path = job_dir / fname
-					local = self._download_file(asset_url, asset_path)
-					if local:
-						print(f"[Gen3D] 模型文件已保存: {local}")
-						downloaded["model_file"] = local
 				artifacts = {
 					"type": first.get("Type"),
 					"remote": {"preview": preview_url, "asset": asset_url},
-					"local": downloaded,
+					"local": {},
 				}
 
 		out_dir = Path(output_dir)
@@ -324,25 +294,10 @@ class Gen3DClient:
 				first = files[0] or {}
 				preview_url = first.get("PreviewImageUrl")
 				asset_url = first.get("Url")
-				job_dir = Path(output_dir) / (job_id or "job")
-				downloaded = {}
-				if preview_url:
-					preview_path = job_dir / "preview.png"
-					local = self._download_file(preview_url, preview_path)
-					if local:
-						print(f"[Gen3D] 预览图已保存: {local}")
-						downloaded["preview_image"] = local
-				if asset_url:
-					fname = _os.path.basename(urlparse(asset_url).path) or "model"
-					asset_path = job_dir / fname
-					local = self._download_file(asset_url, asset_path)
-					if local:
-						print(f"[Gen3D] 模型文件已保存: {local}")
-						downloaded["model_file"] = local
 				artifacts = {
 					"type": first.get("Type"),
 					"remote": {"preview": preview_url, "asset": asset_url},
-					"local": downloaded,
+					"local": {},
 				}
 
 		out_dir = Path(output_dir)
