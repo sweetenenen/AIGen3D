@@ -19,8 +19,10 @@ def _step_generate(inputs: Dict[str, Any]) -> Dict[str, Any]:
 	'''
 	image_path = inputs["image_path"]
 	output_dir = inputs["output_dir"]
+	result_format = inputs.get("result_format", "OBJ")
+	enable_pbr = inputs.get("enable_pbr", False)
 	client = Gen3DClient()
-	meta = client.generate(image_path=image_path, output_dir=output_dir)
+	meta = client.generate(image_path=image_path, output_dir=output_dir, result_format=result_format, enable_pbr=enable_pbr)
 	return {**inputs, "gen3d": meta}
 
 
@@ -55,8 +57,10 @@ def _step_generate_from_text(inputs: Dict[str, Any]) -> Dict[str, Any]:
 	'''
 	prompt = inputs["prompt"]
 	output_dir = inputs["output_dir"]
+	result_format = inputs.get("result_format", "OBJ")
+	enable_pbr = inputs.get("enable_pbr", False)
 	client = Gen3DClient()
-	meta = client.generate_from_text(prompt=prompt, output_dir=output_dir)
+	meta = client.generate_from_text(prompt=prompt, output_dir=output_dir, result_format=result_format, enable_pbr=enable_pbr)
 	return {**inputs, "gen3d": meta}
 
 

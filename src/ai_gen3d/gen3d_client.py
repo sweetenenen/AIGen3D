@@ -10,20 +10,22 @@ from urllib.request import urlopen
 from urllib.parse import urlparse
 import os as _os
 
+from .task_cache import get_cache_manager
+
 
 class Gen3DClient:
 	r'''3D生成客户端封装（仅腾讯混元生3D）。'''
 
 	def __init__(self):
-		pass
+		self.cache_manager = get_cache_manager()
 
-	def generate(self, image_path: str, output_dir: str) -> Dict[str, Any]:
+	def generate(self, image_path: str, output_dir: str, result_format: str = "OBJ", enable_pbr: bool = False) -> Dict[str, Any]:
 		r'''根据输入图片触发3D生成（腾讯混元生3D）。'''
-		return self._generate_via_tencent(image_path=image_path, output_dir=output_dir)
+		return self._generate_via_tencent(image_path=image_path, output_dir=output_dir, result_format=result_format, enable_pbr=enable_pbr)
 
-	def generate_from_text(self, prompt: str, output_dir: str) -> Dict[str, Any]:
+	def generate_from_text(self, prompt: str, output_dir: str, result_format: str = "OBJ", enable_pbr: bool = False) -> Dict[str, Any]:
 		r'''根据输入文本触发3D生成（腾讯混元生3D）。'''
-		return self._generate_text_via_tencent(prompt=prompt, output_dir=output_dir)
+		return self._generate_text_via_tencent(prompt=prompt, output_dir=output_dir, result_format=result_format, enable_pbr=enable_pbr)
 
 	# 占位实现已移除，项目仅保留腾讯混元生3D调用
 
@@ -76,7 +78,7 @@ class Gen3DClient:
 				status_raw = resp_body["status"]
 		return resp_body, status_raw
 
-	def _generate_via_tencent(self, image_path: str, output_dir: str) -> Dict[str, Any]:
+	def _generate_via_tencent(self, image_path: str, output_dir: str, result_format: str = "OBJ", enable_pbr: bool = False) -> Dict[str, Any]:
 		r'''混元生3D路径: 构造参数、提交任务、轮询查询、在DONE时下载产物并落盘元数据。'''
 		from .providers.tencent_ai3d import TencentAI3DProvider
 
@@ -94,8 +96,8 @@ class Gen3DClient:
 		image_b64 = base64.b64encode(image_bytes).decode("utf-8")
 		params: Dict[str, Any] = {
 			"ImageBase64": image_b64,
-			"ResultFormat": raw_params.get("ResultFormat", "OBJ"),
-			"EnablePBR": raw_params.get("EnablePBR", False),
+			"ResultFormat": raw_params.get("ResultFormat", result_format),
+			"EnablePBR": raw_params.get("EnablePBR", enable_pbr),
 		}
 
 		provider = TencentAI3DProvider()
@@ -121,6 +123,17 @@ class Gen3DClient:
 		status_upper = None
 		status_raw = None
 		if job_id:
+			# 保存任务到缓存
+			self.cache_manager.add_task(
+				input_type="image",
+				input_content=image_path,
+				job_id=job_id,
+				result_format=result_format,
+				enable_pbr=enable_pbr,
+				output_dir=output_dir,
+				status="pending"
+			)
+			
 			print(f"[Gen3D] 任务已提交，JobId={job_id}，开始轮询(WAIT/RUN/FAIL/DONE)...")
 			poll_interval = float(os.getenv("GEN3D_POLL_INTERVAL", "3"))
 			poll_timeout = float(os.getenv("GEN3D_POLL_TIMEOUT", "300"))
@@ -134,9 +147,12 @@ class Gen3DClient:
 				status_upper = (status_raw or "").upper()
 				print(f"[Gen3D] 第{attempt}次查询，Status={status_raw if status_raw is not None else '空(未返回 Status 字段)'}")
 				if status_upper in {"DONE", "FAIL"}:
+					# 更新缓存中的任务状态
+					self.cache_manager.update_task_status(job_id, status_upper.lower())
 					break
 				if time.time() - start > poll_timeout or attempt >= poll_max:
 					print("[Gen3D] 轮询终止：达到超时或最大次数限制。")
+					self.cache_manager.update_task_status(job_id, "timeout")
 					break
 				time.sleep(poll_interval)
 
@@ -149,10 +165,23 @@ class Gen3DClient:
 				first = files[0] or {}
 				preview_url = first.get("PreviewImageUrl")
 				asset_url = first.get("Url")
+				
+				# 下载文件到本地
+				local_artifacts = {}
+				if preview_url:
+					preview_path = Path(output_dir) / "preview.png"
+					if self._download_file(preview_url, preview_path):
+						local_artifacts["preview_image"] = str(preview_path)
+				
+				if asset_url:
+					model_path = Path(output_dir) / "model.zip"
+					if self._download_file(asset_url, model_path):
+						local_artifacts["model_zip"] = str(model_path)
+				
 				artifacts = {
 					"type": first.get("Type"),
 					"remote": {"preview": preview_url, "asset": asset_url},
-					"local": {},
+					"local": local_artifacts,
 				}
 
 		out_dir = Path(output_dir)
@@ -167,7 +196,7 @@ class Gen3DClient:
 		(out_dir / "result_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 		return meta
 
-	def _generate_text_via_tencent(self, prompt: str, output_dir: str) -> Dict[str, Any]:
+	def _generate_text_via_tencent(self, prompt: str, output_dir: str, result_format: str = "OBJ", enable_pbr: bool = False) -> Dict[str, Any]:
 		r'''混元生3D路径(文本): 构造参数、提交任务、轮询查询、在DONE时下载产物并落盘元数据。'''
 		from .providers.tencent_ai3d import TencentAI3DProvider
 		from .siliconflow_client import generate_augmented_prompt
@@ -204,8 +233,8 @@ class Gen3DClient:
 		# 构造三个字段：Prompt/ResultFormat/EnablePBR
 		params: Dict[str, Any] = {
 			"Prompt": final_prompt,
-			"ResultFormat": raw_params.get("ResultFormat", "OBJ"),
-			"EnablePBR": raw_params.get("EnablePBR", False),
+			"ResultFormat": raw_params.get("ResultFormat", result_format),
+			"EnablePBR": raw_params.get("EnablePBR", enable_pbr),
 		}
 
 		provider = TencentAI3DProvider()
@@ -231,6 +260,17 @@ class Gen3DClient:
 		status_upper = None
 		status_raw = None
 		if job_id:
+			# 保存任务到缓存
+			self.cache_manager.add_task(
+				input_type="text",
+				input_content=prompt,
+				job_id=job_id,
+				result_format=result_format,
+				enable_pbr=enable_pbr,
+				output_dir=output_dir,
+				status="pending"
+			)
+			
 			print(f"[Gen3D] 任务已提交，JobId={job_id}，开始轮询(WAIT/RUN/FAIL/DONE)...")
 			poll_interval = float(os.getenv("GEN3D_POLL_INTERVAL", "3"))
 			poll_timeout = float(os.getenv("GEN3D_POLL_TIMEOUT", "300"))
@@ -244,9 +284,12 @@ class Gen3DClient:
 				status_upper = (status_raw or "").upper()
 				print(f"[Gen3D] 第{attempt}次查询，Status={status_raw if status_raw is not None else '空(未返回 Status 字段)'}")
 				if status_upper in {"DONE", "FAIL"}:
+					# 更新缓存中的任务状态
+					self.cache_manager.update_task_status(job_id, status_upper.lower())
 					break
 				if time.time() - start > poll_timeout or attempt >= poll_max:
 					print("[Gen3D] 轮询终止：达到超时或最大次数限制。")
+					self.cache_manager.update_task_status(job_id, "timeout")
 					break
 				time.sleep(poll_interval)
 
@@ -259,10 +302,23 @@ class Gen3DClient:
 				first = files[0] or {}
 				preview_url = first.get("PreviewImageUrl")
 				asset_url = first.get("Url")
+				
+				# 下载文件到本地
+				local_artifacts = {}
+				if preview_url:
+					preview_path = Path(output_dir) / "preview.png"
+					if self._download_file(preview_url, preview_path):
+						local_artifacts["preview_image"] = str(preview_path)
+				
+				if asset_url:
+					model_path = Path(output_dir) / "model.zip"
+					if self._download_file(asset_url, model_path):
+						local_artifacts["model_zip"] = str(model_path)
+				
 				artifacts = {
 					"type": first.get("Type"),
 					"remote": {"preview": preview_url, "asset": asset_url},
-					"local": {},
+					"local": local_artifacts,
 				}
 
 		out_dir = Path(output_dir)
@@ -294,10 +350,23 @@ class Gen3DClient:
 				first = files[0] or {}
 				preview_url = first.get("PreviewImageUrl")
 				asset_url = first.get("Url")
+				
+				# 下载文件到本地
+				local_artifacts = {}
+				if preview_url:
+					preview_path = Path(output_dir) / "preview.png"
+					if self._download_file(preview_url, preview_path):
+						local_artifacts["preview_image"] = str(preview_path)
+				
+				if asset_url:
+					model_path = Path(output_dir) / "model.zip"
+					if self._download_file(asset_url, model_path):
+						local_artifacts["model_zip"] = str(model_path)
+				
 				artifacts = {
 					"type": first.get("Type"),
 					"remote": {"preview": preview_url, "asset": asset_url},
-					"local": {},
+					"local": local_artifacts,
 				}
 
 		out_dir = Path(output_dir)

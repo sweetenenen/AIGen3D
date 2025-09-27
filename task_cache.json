@@ -1,0 +1,71 @@
+{
+  "tasks": [
+    {
+      "input_hash": "35a035a979affbd7d67b0c17ca468584",
+      "input_type": "image",
+      "input_content": "outputs\\_tmp_uploads\\R-C.png",
+      "job_id": "1363519752198553600",
+      "result_format": "OBJ",
+      "enable_pbr": false,
+      "created_at": 1758982856.5566669,
+      "status": "done",
+      "output_dir": "outputs"
+    },
+    {
+      "input_hash": "3ce764eb2169518b1f95c45a8922a723",
+      "input_type": "image",
+      "input_content": "outputs\\_tmp_uploads\\R-C.png",
+      "job_id": "1363518527877029888",
+      "result_format": "OBJ",
+      "enable_pbr": false,
+      "created_at": 1758982564.6577392,
+      "status": "done",
+      "output_dir": "outputs"
+    },
+    {
+      "input_hash": "854c8d61a25daa44844ff9f63b6f2e28",
+      "input_type": "image",
+      "input_content": "outputs\\_tmp_uploads\\R-C.png",
+      "job_id": "1363518082689400832",
+      "result_format": "OBJ",
+      "enable_pbr": false,
+      "created_at": 1758982458.5213017,
+      "status": "done",
+      "output_dir": "outputs"
+    },
+    {
+      "input_hash": "273d9d9d595f7c3fb5d0a954fd481b7c",
+      "input_type": "image",
+      "input_content": "outputs\\_tmp_uploads\\R-C.png",
+      "job_id": "1363517923490398208",
+      "result_format": "OBJ",
+      "enable_pbr": false,
+      "created_at": 1758982420.5588748,
+      "status": "fail",
+      "output_dir": "outputs"
+    },
+    {
+      "input_hash": "b66cf63e666ae3714d3e9ae9569b685b",
+      "input_type": "text",
+      "input_content": "小猫",
+      "job_id": "1363504609062420480",
+      "result_format": "OBJ",
+      "enable_pbr": false,
+      "created_at": 1758979246.1480756,
+      "status": "done",
+      "output_dir": "outputs"
+    },
+    {
+      "input_hash": "190bf2df5b869eaf35dad4c99f0017ee",
+      "input_type": "text",
+      "input_content": "一只小白猫",
+      "job_id": "1363502559129894912",
+      "result_format": "OBJ",
+      "enable_pbr": false,
+      "created_at": 1758978757.40393,
+      "status": "done",
+      "output_dir": "outputs"
+    }
+  ],
+  "last_updated": 1758982909.4246082
+}

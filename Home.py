@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from pathlib import Path
 
 import streamlit as st
 
 from src.ai_gen3d.gen3d_client import Gen3DClient
+from src.ai_gen3d.task_cache import get_cache_manager
 from dotenv import load_dotenv
 from PIL import Image
 
@@ -69,25 +71,79 @@ def _render_header():
 
 
 def _run_generation_blocking(params: dict) -> None:
+	# 检查是否已经被取消
+	if not st.session_state.get("processing"):
+		return
+		
 	client = Gen3DClient()
+	cache_manager = get_cache_manager()
 	meta = None
+	cache_hit = False
+	
 	try:
 		_set_params_env(params.get("result_format", "OBJ"), params.get("enable_pbr", False))
+		
+		# 检查缓存
 		if params.get("type") == "text":
-			meta = client.generate_from_text(params.get("prompt", ""), str(OUTPUT_DIR))
+			cached_task = cache_manager.find_cached_task(
+				"text", 
+				params.get("prompt", ""), 
+				params.get("result_format", "OBJ"), 
+				params.get("enable_pbr", False)
+			)
+			if cached_task:
+				cache_hit = True
+				st.session_state["cache_hit"] = f"缓存命中！使用已存在的任务: {cached_task.job_id}"
+				# 缓存命中时，直接查询现有任务，不重新生成
+				meta = client.query_job(cached_task.job_id, str(OUTPUT_DIR))
+			else:
+				# 缓存未命中，执行正常生成流程
+				meta = client.generate_from_text(
+					params.get("prompt", ""), 
+					str(OUTPUT_DIR),
+					params.get("result_format", "OBJ"),
+					params.get("enable_pbr", False)
+				)
 		else:
-			meta = client.generate(params.get("img_path", ""), str(OUTPUT_DIR))
+			cached_task = cache_manager.find_cached_task(
+				"image", 
+				params.get("img_path", ""), 
+				params.get("result_format", "OBJ"), 
+				params.get("enable_pbr", False)
+			)
+			if cached_task:
+				cache_hit = True
+				st.session_state["cache_hit"] = f"缓存命中！使用已存在的任务: {cached_task.job_id}"
+				# 缓存命中时，直接查询现有任务，不重新生成
+				meta = client.query_job(cached_task.job_id, str(OUTPUT_DIR))
+			else:
+				# 缓存未命中，执行正常生成流程
+				meta = client.generate(
+					params.get("img_path", ""), 
+					str(OUTPUT_DIR),
+					params.get("result_format", "OBJ"),
+					params.get("enable_pbr", False)
+				)
 	except Exception as e:
 		st.session_state["gen_error"] = str(e)
 	finally:
 		st.session_state["processing"] = False
 	# 将结果暂存，供弹窗结束后判断展示
 	st.session_state["last_meta"] = meta
+	st.session_state["cache_hit"] = cache_hit
 
 
 @st.dialog("正在生成中")
 def _processing_dialog(params: dict):
 	st.subheader("请稍候，正在生成3D模型…")
+	
+	# 显示缓存信息
+	cache_hit = st.session_state.get("cache_hit")
+	if cache_hit:
+		st.info(f"💾 {cache_hit}")
+	else:
+		st.info("🆕 创建新任务...")
+	
 	with st.spinner("生成中 …"):
 		_run_generation_blocking(params)
 
@@ -96,9 +152,13 @@ def _processing_dialog(params: dict):
 	meta = st.session_state.get("last_meta")
 	if err:
 		st.error(f"生成失败：{err}")
-		if st.button("❌ 取消任务并刷新"):
-			st.session_state["gen_error"] = None
-			st.session_state["last_meta"] = None
+		# 只有在发生错误时才显示取消按钮
+		if st.button("❌ 取消生成", key="cancel_generation"):
+			# 立即设置 processing = False 并清理状态
+			st.session_state["processing"] = False
+			for key in ["gen_error", "last_meta", "cache_hit", "proc_params"]:
+				if key in st.session_state:
+					del st.session_state[key]
 			st.rerun()
 		return
 
@@ -112,15 +172,28 @@ def _processing_dialog(params: dict):
 		# 文生3D：硅基流动判断为实体不明确时，留在弹窗并提示，不跳转
 		if meta.get("status") == "INVALID":
 			st.error(meta.get("error_message") or "实体不明确，请重新输入")
-			if st.button("❌ 取消任务并重试"):
-				st.session_state["last_meta"] = None
+			# 只有在发生错误时才显示取消按钮
+			if st.button("❌ 取消生成", key="cancel_invalid"):
+				# 立即设置 processing = False 并清理状态
+				st.session_state["processing"] = False
+				for key in ["gen_error", "last_meta", "cache_hit", "proc_params"]:
+					if key in st.session_state:
+						del st.session_state[key]
 				st.rerun()
 			return
 		if (isinstance(submit_resp, dict) and submit_resp.get("error")) or status_val == "fail":
-			msg = submit_resp.get("error") if isinstance(submit_resp, dict) else "服务繁忙或失败，请稍后再试"
+			if isinstance(submit_resp, dict) and submit_resp.get("error"):
+				msg = submit_resp.get("error")
+			else:
+				msg = "服务繁忙或失败，请稍后再试"
 			st.error(f"提交失败：{msg}")
-			if st.button("❌ 取消任务并重试"):
-				st.session_state["last_meta"] = None
+			# 只有在发生错误时才显示取消按钮
+			if st.button("❌ 取消生成", key="cancel_fail"):
+				# 立即设置 processing = False 并清理状态
+				st.session_state["processing"] = False
+				for key in ["gen_error", "last_meta", "cache_hit", "proc_params"]:
+					if key in st.session_state:
+						del st.session_state[key]
 				st.rerun()
 			return
 		# 成功则跳转
@@ -130,17 +203,41 @@ def _processing_dialog(params: dict):
 
 def main():
 	_render_header()
+	
+	# 添加缓存管理侧边栏
+	with st.sidebar:
+		st.markdown("#### 📋 任务历史")
+		cache_manager = get_cache_manager()
+		recent_tasks = cache_manager.get_recent_tasks(10)
+		
+		if recent_tasks:
+			for i, task in enumerate(recent_tasks):
+				with st.expander(f"任务 {i+1}: {task.input_type.upper()}", expanded=False):
+					st.write(f"**输入内容:** {task.input_content[:50]}{'...' if len(task.input_content) > 50 else ''}")
+					st.write(f"**任务ID:** {task.job_id}")
+					st.write(f"**状态:** {task.status}")
+					st.write(f"**格式:** {task.result_format}")
+					st.write(f"**PBR:** {'是' if task.enable_pbr else '否'}")
+					st.write(f"**创建时间:** {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(task.created_at))}")
+		else:
+			st.info("暂无任务历史")
+		
+		if st.button("🗑️ 清空缓存"):
+			cache_manager.clear_cache()
+			st.rerun()
+	
 	# 若处于生成中，则以对话框阻塞界面并执行
 	if st.session_state.get("processing"):
 		params = st.session_state.get("proc_params", {}) or {}
 		_processing_dialog(params)
 		st.stop()
+	
 
 	# 选项卡切换
 	mode = st.segmented_control(
 		"选择模式",
 		options=["文生3D", "图生3D"],
-		default="图生3D",
+		default="文生3D",
 	)
 
 	client = Gen3DClient()

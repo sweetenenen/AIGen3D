@@ -16,6 +16,8 @@ app = typer.Typer(add_completion=False)
 def image2model(
 	image: Path = typer.Argument(..., exists=True, readable=True, help="输入图片路径"),
 	output_dir: Optional[Path] = typer.Option(Path("outputs"), help="输出目录，用于存放3D生成结果/元数据"),
+	result_format: str = typer.Option("OBJ", help="结果格式"),
+	enable_pbr: bool = typer.Option(False, help="是否启用PBR材质"),
 ):
 	r'''运行图片到3D的Agent主流程。
 
@@ -32,6 +34,15 @@ def image2model(
 	load_dotenv()
 	output_dir.mkdir(parents=True, exist_ok=True)
 
+	# 设置环境变量以传递参数
+	import json
+	import os
+	params = {
+		"ResultFormat": result_format,
+		"EnablePBR": enable_pbr,
+	}
+	os.environ["GEN3D_PARAMS_JSON"] = json.dumps(params, ensure_ascii=False)
+	
 	result = run_pipeline(str(image), str(output_dir))
 	print({
 		"status": "ok",
@@ -43,6 +54,8 @@ def image2model(
 def text2model(
 	prompt: str = typer.Argument(..., help="输入文本描述，用于生成3D模型"),
 	output_dir: Optional[Path] = typer.Option(Path("outputs"), help="输出目录，用于存放3D生成结果/元数据"),
+	result_format: str = typer.Option("OBJ", help="结果格式"),
+	enable_pbr: bool = typer.Option(False, help="是否启用PBR材质"),
 ):
 	r'''运行文本到3D的Agent主流程。
 
@@ -59,6 +72,15 @@ def text2model(
 	load_dotenv()
 	output_dir.mkdir(parents=True, exist_ok=True)
 
+	# 设置环境变量以传递参数
+	import json
+	import os
+	params = {
+		"ResultFormat": result_format,
+		"EnablePBR": enable_pbr,
+	}
+	os.environ["GEN3D_PARAMS_JSON"] = json.dumps(params, ensure_ascii=False)
+	
 	result = run_pipeline_text(prompt, str(output_dir))
 	print({
 		"status": "ok",
