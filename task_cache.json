@@ -1,16 +1,4 @@
 {
-  "tasks": [
-    {
-      "input_hash": "b66cf63e666ae3714d3e9ae9569b685b",
-      "input_type": "text",
-      "input_content": "小猫",
-      "job_id": "1363784424344649728",
-      "result_format": "OBJ",
-      "enable_pbr": false,
-      "created_at": 1759045959.669027,
-      "status": "done",
-      "output_dir": "outputs"
-    }
-  ],
-  "last_updated": 1759046049.7852163
+  "tasks": [],
+  "last_updated": 1759063441.519476
 }
