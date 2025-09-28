@@ -1,10 +1,10 @@
 # AIGen3D - AI 3D模型生成工具
 
-一个基于腾讯混元AI3D API的智能3D模型生成工具，支持文本生成3D和图片生成3D两种模式，具备任务缓存、结果预览等实用功能。
+一个基于混元AI3D API的智能3D模型生成工具，支持文本生成3D和图片生成3D两种模式，具备任务缓存、结果预览等实用功能。
 
-## ✨ 主要功能
+## 主要功能
 
-### 🎯 核心功能
+### 核心功能
 - **文生3D**：通过文本描述生成3D模型
 - **图生3D**：通过上传图片生成3D模型
 - **智能缓存**：自动缓存最近10次生成任务，相同输入直接复用结果
@@ -12,14 +12,14 @@
 - **多格式支持**：支持OBJ、GLB等多种3D模型格式
 - **PBR材质**：可选择是否启用PBR材质渲染
 
-### 🚀 技术特性
+### 技术特性
 - **Streamlit Web界面**：现代化的Web用户界面
 - **任务历史管理**：查看和管理历史生成任务
 - **错误处理**：完善的错误提示和重试机制
 - **文件管理**：自动下载和管理生成的模型文件
 - **多页面导航**：主界面和结果预览分离
 
-## 🛠️ 安装与配置
+## 安装与配置
 
 ### 环境要求
 - Python 3.8+
@@ -57,7 +57,7 @@ OUTPUT_DIR=./outputs
 streamlit run App.py
 ```
 
-## 📖 使用指南
+## 使用指南
 
 ### Web界面使用
 
@@ -95,14 +95,14 @@ python main.py text2model "一只可爱的小猫" --result-format OBJ --enable-p
 python main.py image2model path/to/image.jpg --result-format GLB --enable-pbr
 ```
 
-## 🏗️ 项目结构
+## 项目结构
 
 ```
 AIGen3D/
-├── App.py                 # Streamlit应用入口
-├── Home.py               # 主界面页面
-├── main.py               # 命令行入口
-├── requirements.txt      # 依赖包列表
+├── App.py               # Streamlit应用入口
+├── Home.py              # 主界面页面
+├── main.py              # 命令行入口
+├── requirements.txt     # 依赖包列表
 ├── README.md            # 项目说明文档
 ├── pages/               # 页面目录
 │   └── Preview.py       # 结果预览页面
@@ -113,14 +113,14 @@ AIGen3D/
 │       ├── gen3d_client.py  # 3D生成客户端
 │       ├── task_cache.py    # 任务缓存管理
 │       └── providers/   # API提供商
-│           └── tencent_ai3d.py  # 腾讯AI3D接口
+│           └── tencent_ai3d.py  # 混元生3D接口
 ├── test/                # 测试文件
 └── outputs/             # 输出目录
     ├── text_real/       # 文生3D结果
     └── [job_id]/        # 图生3D结果
 ```
 
-## 🔧 核心模块说明
+## 核心模块说明
 
 ### TaskCacheManager (task_cache.py)
 - **功能**：管理任务缓存，避免重复生成
@@ -145,7 +145,7 @@ AIGen3D/
   - 参数验证和转换
   - 结果处理和状态管理
 
-## 🎨 界面功能
+## 界面功能
 
 ### 主界面 (Home.py)
 - **模式选择**：文生3D / 图生3D切换
@@ -160,7 +160,7 @@ AIGen3D/
 - **任务历史**：与主界面一致的侧边栏
 - **状态显示**：显示生成任务的详细信息
 
-## 🔄 缓存机制
+## 缓存机制
 
 ### 缓存策略
 - **存储位置**：`task_cache.json` 文件
@@ -175,7 +175,7 @@ AIGen3D/
 - **节省成本**：避免重复调用API
 - **提升体验**：快速获取历史结果
 
-## 🚨 错误处理
+## 错误处理
 
 ### 常见错误及解决方案
 
