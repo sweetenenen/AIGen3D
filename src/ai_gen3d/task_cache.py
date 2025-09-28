@@ -32,6 +32,12 @@ class TaskCacheManager:
     """
     
     def __init__(self, cache_file: str = "task_cache.json", max_tasks: int = 10):
+        """初始化任务缓存管理器
+        
+        参数:
+        - cache_file: 缓存文件路径
+        - max_tasks: 最大缓存任务数量
+        """
         self.cache_file = Path(cache_file)
         self.max_tasks = max_tasks
         self._cache: List[CachedTask] = []
@@ -150,25 +156,6 @@ class TaskCacheManager:
         self._cache = []
         self._save_cache()
         print("[Cache] 缓存已清空")
-    
-    def cleanup_expired_tasks(self, max_age_hours: int = 24) -> int:
-        """清理过期任务"""
-        current_time = time.time()
-        max_age_seconds = max_age_hours * 3600
-        
-        original_count = len(self._cache)
-        self._cache = [
-            task for task in self._cache 
-            if current_time - task.created_at <= max_age_seconds
-        ]
-        
-        removed_count = original_count - len(self._cache)
-        if removed_count > 0:
-            self._save_cache()
-            print(f"[Cache] 清理了 {removed_count} 个过期任务")
-        
-        return removed_count
-
 
 # 全局缓存管理器实例
 _cache_manager = None

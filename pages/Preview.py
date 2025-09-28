@@ -8,6 +8,7 @@ from src.ai_gen3d.task_cache import get_cache_manager
 
 
 def main():
+	"""预览页面的主函数，显示生成的3D模型结果和下载选项"""
 	st.set_page_config(page_title="预览与下载", page_icon="🧊", layout="centered")
 	st.title("生成结果预览")
 	
@@ -34,11 +35,11 @@ def main():
 			st.rerun()
 
 	preview_path = st.session_state.get("preview_image_path")
-	zip_remote = st.session_state.get("model_asset_remote")
+	model_remote = st.session_state.get("model_asset_remote")
 	# 本地任意模型文件（优先 file）
 	model_file_local = st.session_state.get("model_file_path")
 
-	if not preview_path and not model_file_local and not zip_remote:
+	if not preview_path and not model_file_local and not model_remote:
 		st.warning("暂无生成结果，请先在主页生成。")
 		return
 
@@ -74,8 +75,8 @@ def main():
 			mime="application/octet-stream",
 			use_container_width=False,
 		)
-	elif zip_remote:
-		st.link_button("⬇️ 备用直链下载", url=zip_remote, use_container_width=False)
+	elif model_remote:
+		st.link_button("⬇️ 备用直链下载", url=model_remote, use_container_width=False)
 	else:
 		st.info("模型文件暂不可用")
 

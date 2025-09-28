@@ -17,6 +17,7 @@ class Gen3DClient:
 	r'''3D生成客户端封装（仅腾讯混元生3D）。'''
 
 	def __init__(self):
+		"""初始化3D生成客户端，设置缓存管理器"""
 		self.cache_manager = get_cache_manager()
 
 	def generate(self, image_path: str, output_dir: str, result_format: str = "OBJ", enable_pbr: bool = False) -> Dict[str, Any]:
@@ -58,6 +59,17 @@ class Gen3DClient:
 			return str(dest_path)
 		except Exception:
 			return None
+	
+	def _get_file_extension_from_url(self, url: str) -> str:
+		"""从URL中提取文件扩展名"""
+		try:
+			# 移除查询参数
+			url_without_params = url.split('?')[0]
+			# 提取扩展名
+			ext = Path(url_without_params).suffix
+			return ext if ext else '.bin'  # 默认扩展名
+		except Exception:
+			return '.bin'
 
 	def _extract_body_and_status(self, resp: Any) -> tuple[Dict[str, Any], Optional[str]]:
 		r'''从查询响应中提取主体与状态字段。
@@ -174,9 +186,11 @@ class Gen3DClient:
 						local_artifacts["preview_image"] = str(preview_path)
 				
 				if asset_url:
-					model_path = Path(output_dir) / "model.zip"
+					# 使用原始文件扩展名
+					file_ext = self._get_file_extension_from_url(asset_url)
+					model_path = Path(output_dir) / f"model{file_ext}"
 					if self._download_file(asset_url, model_path):
-						local_artifacts["model_zip"] = str(model_path)
+						local_artifacts["model_file"] = str(model_path)
 				
 				artifacts = {
 					"type": first.get("Type"),
@@ -311,9 +325,11 @@ class Gen3DClient:
 						local_artifacts["preview_image"] = str(preview_path)
 				
 				if asset_url:
-					model_path = Path(output_dir) / "model.zip"
+					# 使用原始文件扩展名
+					file_ext = self._get_file_extension_from_url(asset_url)
+					model_path = Path(output_dir) / f"model{file_ext}"
 					if self._download_file(asset_url, model_path):
-						local_artifacts["model_zip"] = str(model_path)
+						local_artifacts["model_file"] = str(model_path)
 				
 				artifacts = {
 					"type": first.get("Type"),
@@ -339,6 +355,12 @@ class Gen3DClient:
 		provider = TencentAI3DProvider()
 		print(f"[Gen3D] 查询任务，JobId={job_id} ...")
 		final_query = provider.query_hunyuan_to_3d_rapid(job_id)
+		
+		# 检查API调用是否出错
+		if isinstance(final_query, dict) and final_query.get("error"):
+			error_msg = final_query.get("error", "未知错误")
+			raise Exception(f"查询任务失败 (JobId: {job_id}): {error_msg}")
+		
 		resp_body, status_raw = self._extract_body_and_status(final_query)
 		status_upper = (status_raw or "").upper()
 		print(f"[Gen3D] 查询结果，Status={status_raw if status_raw is not None else '空(未返回 Status 字段)'}")
@@ -359,9 +381,11 @@ class Gen3DClient:
 						local_artifacts["preview_image"] = str(preview_path)
 				
 				if asset_url:
-					model_path = Path(output_dir) / "model.zip"
+					# 使用原始文件扩展名
+					file_ext = self._get_file_extension_from_url(asset_url)
+					model_path = Path(output_dir) / f"model{file_ext}"
 					if self._download_file(asset_url, model_path):
-						local_artifacts["model_zip"] = str(model_path)
+						local_artifacts["model_file"] = str(model_path)
 				
 				artifacts = {
 					"type": first.get("Type"),

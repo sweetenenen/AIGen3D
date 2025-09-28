@@ -22,6 +22,7 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def _set_params_env(result_format: str, enable_pbr: bool) -> None:
+	"""设置环境变量以传递生成参数"""
 
 	params = {
 		"ResultFormat": result_format,
@@ -31,6 +32,7 @@ def _set_params_env(result_format: str, enable_pbr: bool) -> None:
 
 
 def _validate_image(file) -> tuple[bool, str]:
+	"""验证上传的图片文件是否有效"""
 	if file is None:
 		return False, "请先上传图片"
 	if file.size is None:
@@ -52,6 +54,7 @@ def _validate_image(file) -> tuple[bool, str]:
 
 
 def _render_header():
+	"""渲染页面头部，包括标题和页面配置"""
 	st.set_page_config(page_title="AIGen3D", page_icon="🧊", layout="centered")
 	st.title("AIGen3D")
 	st.caption("文生3D / 图生3D 一键生成与下载")
@@ -71,6 +74,7 @@ def _render_header():
 
 
 def _run_generation_blocking(params: dict) -> None:
+	"""执行3D模型生成的阻塞流程，包括缓存检查和任务提交"""
 	# 检查是否已经被取消
 	if not st.session_state.get("processing"):
 		return
@@ -93,7 +97,6 @@ def _run_generation_blocking(params: dict) -> None:
 			)
 			if cached_task:
 				cache_hit = True
-				st.session_state["cache_hit"] = f"缓存命中！使用已存在的任务: {cached_task.job_id}"
 				# 缓存命中时，直接查询现有任务，不重新生成
 				meta = client.query_job(cached_task.job_id, str(OUTPUT_DIR))
 			else:
@@ -113,7 +116,6 @@ def _run_generation_blocking(params: dict) -> None:
 			)
 			if cached_task:
 				cache_hit = True
-				st.session_state["cache_hit"] = f"缓存命中！使用已存在的任务: {cached_task.job_id}"
 				# 缓存命中时，直接查询现有任务，不重新生成
 				meta = client.query_job(cached_task.job_id, str(OUTPUT_DIR))
 			else:
@@ -125,22 +127,44 @@ def _run_generation_blocking(params: dict) -> None:
 					params.get("enable_pbr", False)
 				)
 	except Exception as e:
-		st.session_state["gen_error"] = str(e)
+		error_msg = str(e)
+		# 如果是缓存查询失败，提供更明确的错误信息
+		if cache_hit and "查询任务失败" in error_msg:
+			st.session_state["gen_error"] = f"缓存任务查询失败: {error_msg}。可能是API配置问题或任务已过期，请检查配置后重试。"
+		else:
+			st.session_state["gen_error"] = error_msg
 	finally:
 		st.session_state["processing"] = False
 	# 将结果暂存，供弹窗结束后判断展示
 	st.session_state["last_meta"] = meta
-	st.session_state["cache_hit"] = cache_hit
 
 
 @st.dialog("正在生成中")
 def _processing_dialog(params: dict):
+	"""显示生成进度的对话框，包括缓存状态和错误处理"""
 	st.subheader("请稍候，正在生成3D模型…")
 	
+	# 先检查缓存状态
+	cache_manager = get_cache_manager()
+	cached_task = None
+	if params.get("type") == "text":
+		cached_task = cache_manager.find_cached_task(
+			"text", 
+			params.get("prompt", ""), 
+			params.get("result_format", "OBJ"), 
+			params.get("enable_pbr", False)
+		)
+	else:
+		cached_task = cache_manager.find_cached_task(
+			"image", 
+			params.get("img_path", ""), 
+			params.get("result_format", "OBJ"), 
+			params.get("enable_pbr", False)
+		)
+	
 	# 显示缓存信息
-	cache_hit = st.session_state.get("cache_hit")
-	if cache_hit:
-		st.info(f"💾 {cache_hit}")
+	if cached_task:
+		st.info(f"💾 缓存命中！使用已存在的任务: {cached_task.job_id}")
 	else:
 		st.info("🆕 创建新任务...")
 	
@@ -202,6 +226,7 @@ def _processing_dialog(params: dict):
 
 
 def main():
+	"""主函数，渲染整个应用界面和处理用户交互"""
 	_render_header()
 	
 	# 添加缓存管理侧边栏
@@ -305,6 +330,7 @@ def main():
 
 
 def _handle_result_and_redirect(meta: dict) -> None:
+	"""处理生成结果并跳转到预览页面"""
 	# 失败或服务繁忙处理
 	submit_resp = meta.get("submit_response")
 	final_query = meta.get("final_query")
@@ -324,7 +350,7 @@ def _handle_result_and_redirect(meta: dict) -> None:
 	local = artifacts.get("local") or {}
 	remote = artifacts.get("remote") or {}
 	preview_path = local.get("preview_image")
-	model_path = local.get("model_file") or local.get("model_zip")
+	model_path = local.get("model_file")
 
 	# 将结果写入 session state 并跳转到预览页
 	st.session_state["preview_image_path"] = preview_path

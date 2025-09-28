@@ -22,6 +22,7 @@ class TencentAI3DProvider:
 	'''
 
 	def __init__(self):
+		"""初始化腾讯AI3D API客户端，配置认证和端点"""
 		region = os.getenv("TENCENTCLOUD_REGION", "ap-guangzhou")
 		endpoint = os.getenv("TENCENTCLOUD_ENDPOINT", "ai3d.tencentcloudapi.com")
 		self._cred = credential.Credential(os.getenv("TENCENTCLOUD_SECRET_ID"), os.getenv("TENCENTCLOUD_SECRET_KEY"))
