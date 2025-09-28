@@ -23,13 +23,13 @@
 
 ### 环境要求
 - Python 3.8+
-- 腾讯云账号（用于混元AI3D API）
+- 腾讯云账号（用于混元生3D API）
 
 ### 安装步骤
 
 1. **克隆项目**
 ```bash
-git clone <repository-url>
+git clone https://github.com/sweetenenen/AIGen3D.git
 cd AIGen3D
 ```
 
