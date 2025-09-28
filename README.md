@@ -1,49 +1,198 @@
-# AIGen3D
+# AIGen3D - AI 3D模型生成工具
 
-> .env 示例（请勿提交到版本库，密钥仅示例占位）
-```ini
-# 混元生3D鉴权与地域
-TENCENTCLOUD_SECRET_ID=your_secret_id
-TENCENTCLOUD_SECRET_KEY=your_secret_key
-TENCENTCLOUD_REGION=ap-guangzhou
-TENCENTCLOUD_ENDPOINT=ai3d.tencentcloudapi.com
+一个基于腾讯混元AI3D API的智能3D模型生成工具，支持文本生成3D和图片生成3D两种模式，具备任务缓存、结果预览等实用功能。
 
-# 可选：透传参数覆盖默认值
-# ResultFormat 默认 OBJ；EnablePBR 默认 false
-GEN3D_PARAMS_JSON={}
+## ✨ 主要功能
+
+### 🎯 核心功能
+- **文生3D**：通过文本描述生成3D模型
+- **图生3D**：通过上传图片生成3D模型
+- **智能缓存**：自动缓存最近10次生成任务，相同输入直接复用结果
+- **实时预览**：生成完成后可预览3D模型效果
+- **多格式支持**：支持OBJ、GLB等多种3D模型格式
+- **PBR材质**：可选择是否启用PBR材质渲染
+
+### 🚀 技术特性
+- **Streamlit Web界面**：现代化的Web用户界面
+- **任务历史管理**：查看和管理历史生成任务
+- **错误处理**：完善的错误提示和重试机制
+- **文件管理**：自动下载和管理生成的模型文件
+- **多页面导航**：主界面和结果预览分离
+
+## 🛠️ 安装与配置
+
+### 环境要求
+- Python 3.8+
+- 腾讯云账号（用于混元AI3D API）
+
+### 安装步骤
+
+1. **克隆项目**
+```bash
+git clone <repository-url>
+cd AIGen3D
 ```
 
-基于 LangChain 的图片/文本 → 3D Agent 最小骨架：
-- 校验图片：分辨率 ≥512×512 且 ≤5000×5000，大小 ≤8MB
-- 将本地图片读取为 bytes，并本地编码为 Base64
-- 图片链：调用混元生3D接口，使用 `ImageBase64` 作为入参
-- 文本链：调用混元生3D接口，使用 `Prompt` 作为入参
-
-## 环境要求
-- Python 3.10+
-
-## 安装
+2. **安装依赖**
 ```bash
 pip install -r requirements.txt
 ```
 
-## 使用
-```bash
-# 文本 → 3D
-python main.py text2model "a low-poly cat" --output-dir outputs
+3. **配置环境变量**
+创建 `.env` 文件并配置以下参数：
+```env
+# 腾讯云API配置
+TENCENT_SECRET_ID=your_secret_id
+TENCENT_SECRET_KEY=your_secret_key
 
-# 图片 → 3D
-python main.py image2model path/to/local.png --output-dir outputs
+# 硅基流动API配置（文生3D使用）
+SILICONFLOW_API_KEY=your_siliconflow_api_key
+
+# 输出目录配置
+OUTPUT_DIR=./outputs
 ```
-- 程序会校验图片尺寸/大小 → 读取本地文件 → Base64 编码 → 调用混元生3D
-- 运行结果写入 `outputs/result_meta.json`（出于安全考虑，`ImageBase64` 在元数据中被省略）
 
-## 关键文件
-- `main.py`：命令行入口
-- `src/ai_gen3d/image_utils.py`：图片属性提取与校验
-- `src/ai_gen3d/gen3d_client.py`：腾讯混元生3D调用封装（提交/查询/下载）
-- `src/ai_gen3d/agent.py`：Agent 主流程（LangChain Runnable）
+4. **启动应用**
+```bash
+streamlit run App.py
+```
 
-## 备注
-- 默认参数：`ResultFormat=OBJ`、`EnablePBR=false`；可在 `GEN3D_PARAMS_JSON` 中覆盖。
-- 若后续需要轮询任务状态或下载产物，请提供对应接口（查询/下载）的名称与返回结构，我将补齐流程。
+## 📖 使用指南
+
+### Web界面使用
+
+1. **启动应用**
+   - 运行 `streamlit run App.py`
+   - 浏览器会自动打开应用界面
+
+2. **选择生成模式**
+   - **文生3D**：输入文本描述，如"一只可爱的小猫"
+   - **图生3D**：上传图片文件（支持PNG、JPG等格式）
+
+3. **配置参数**
+   - **结果格式**：选择OBJ或GLB格式
+   - **PBR材质**：选择是否启用PBR材质渲染
+
+4. **开始生成**
+   - 点击"开始生成"按钮
+   - 系统会显示生成进度和缓存状态
+   - 生成完成后自动跳转到预览页面
+
+5. **查看结果**
+   - 在预览页面查看3D模型效果图
+   - 下载生成的模型文件
+   - 查看任务历史记录
+
+### 命令行使用
+
+#### 文生3D
+```bash
+python main.py text2model "一只可爱的小猫" --result-format OBJ --enable-pbr
+```
+
+#### 图生3D
+```bash
+python main.py image2model path/to/image.jpg --result-format GLB --enable-pbr
+```
+
+## 🏗️ 项目结构
+
+```
+AIGen3D/
+├── App.py                 # Streamlit应用入口
+├── Home.py               # 主界面页面
+├── main.py               # 命令行入口
+├── requirements.txt      # 依赖包列表
+├── README.md            # 项目说明文档
+├── pages/               # 页面目录
+│   └── Preview.py       # 结果预览页面
+├── src/                 # 源代码目录
+│   └── ai_gen3d/        # 核心模块
+│       ├── __init__.py
+│       ├── agent.py     # 任务代理
+│       ├── gen3d_client.py  # 3D生成客户端
+│       ├── task_cache.py    # 任务缓存管理
+│       └── providers/   # API提供商
+│           └── tencent_ai3d.py  # 腾讯AI3D接口
+├── test/                # 测试文件
+└── outputs/             # 输出目录
+    ├── text_real/       # 文生3D结果
+    └── [job_id]/        # 图生3D结果
+```
+
+## 🔧 核心模块说明
+
+### TaskCacheManager (task_cache.py)
+- **功能**：管理任务缓存，避免重复生成
+- **特性**：
+  - 自动缓存最近10次任务
+  - 基于内容哈希匹配（图片基于文件内容，文本基于输入内容）
+  - 支持任务状态更新和历史查询
+  - 自动清理过期任务
+
+### Gen3DClient (gen3d_client.py)
+- **功能**：处理3D模型生成的核心客户端
+- **特性**：
+  - 支持文生3D和图生3D
+  - 集成缓存管理
+  - 自动文件下载和管理
+  - 完善的错误处理
+
+### Agent (agent.py)
+- **功能**：任务执行代理，协调各个组件
+- **特性**：
+  - 统一的生成流程管理
+  - 参数验证和转换
+  - 结果处理和状态管理
+
+## 🎨 界面功能
+
+### 主界面 (Home.py)
+- **模式选择**：文生3D / 图生3D切换
+- **参数配置**：结果格式、PBR材质选择
+- **任务历史**：侧边栏显示最近10次任务
+- **缓存管理**：清空缓存功能
+- **生成进度**：实时显示生成状态和缓存命中情况
+
+### 预览页面 (Preview.py)
+- **模型预览**：显示生成的3D模型效果图
+- **文件下载**：提供模型文件下载链接
+- **任务历史**：与主界面一致的侧边栏
+- **状态显示**：显示生成任务的详细信息
+
+## 🔄 缓存机制
+
+### 缓存策略
+- **存储位置**：`task_cache.json` 文件
+- **存储数量**：最多保存10个任务
+- **匹配规则**：
+  - 文生3D：基于文本内容 + 参数组合
+  - 图生3D：基于图片文件内容 + 参数组合
+- **自动清理**：超过24小时的任务自动清理
+
+### 缓存优势
+- **节省时间**：相同输入直接返回结果
+- **节省成本**：避免重复调用API
+- **提升体验**：快速获取历史结果
+
+## 🚨 错误处理
+
+### 常见错误及解决方案
+
+1. **API配置错误**
+   - 检查 `.env` 文件中的API密钥
+   - 确认腾讯云账号权限
+
+2. **文件上传失败**
+   - 检查图片格式是否支持
+   - 确认文件大小不超过限制
+
+3. **生成失败**
+   - 检查网络连接
+   - 尝试重新生成或稍后重试
+
+4. **缓存问题**
+   - 使用"清空缓存"功能重置
+   - 检查 `task_cache.json` 文件权限
+
+**注意**：使用本工具需要有效的API密钥，请确保遵守相关服务的使用条款和限制。
